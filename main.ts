@@ -1,20 +1,26 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Setup: minimize the apparent scope.
-const setup = "It's a one-line change, ";
-// Turn: treat implementation as proof.
-const turn = "and the line is already written, ";
-// Kicker: let production supply the skipped evidence.
-const kicker = "and the tests I skipped would only have told me what production is about to.";
-const entry = setup + turn + kicker;
+// Dismissal: wave away the weekend impact.
+const dismissal = "Nobody uses it on weekends anyway.";
+// Reclassification: explain away the evidence as bots.
+const reclassification = "Our 40,000 Saturday users are just extremely committed bots";
+// Seal: turn the excuse into a claim about support tickets.
+const seal = ", and bots don't file tickets.";
+// Only the dismissal needs a joining space; the seal starts with punctuation.
+const entry = `${dismissal} ${reclassification}${seal}`;
 
+const codePointCount = [...entry].length;
+if (codePointCount < 1 || codePointCount > 140) {
+  throw new Error("Entry must contain 1 to 140 code points.");
+}
 if (/[\r\n\u2028\u2029]/u.test(entry)) {
   throw new Error("Entry must not contain line breaks.");
 }
-const characterCount = [...entry].length;
-if (characterCount < 1 || characterCount > 140) {
-  throw new Error("Entry must contain 1 to 140 characters.");
+if (entry.trim().length === 0) {
+  throw new Error("Entry must not be whitespace-only.");
 }
 
-writeFileSync(join(process.env.MAKEFUN_OUTPUT_DIR || "/output", "entry.txt"), entry, "utf8");
+const outputDirectory = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outputDirectory, { recursive: true });
+writeFileSync(join(outputDirectory, "entry.txt"), `${entry}\n`, "utf8");
